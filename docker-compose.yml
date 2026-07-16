@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: gmaemini-web
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      - DB_HOST=db
+      - DB_USER=club_user
+      - DB_PASS=club_secure_password
+      - DB_NAME=club_game_db
+    volumes:
+      - ./data:/var/www/html/data
+      - ./assets:/var/www/html/assets
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.11
+    container_name: gmaemini-db
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_secure_password
+      - MYSQL_DATABASE=club_game_db
+      - MYSQL_USER=club_user
+      - MYSQL_PASSWORD=club_secure_password
+    volumes:
+      - db-data:/var/lib/mysql
+      # Import schema automatically on startup
+      - ./club_game_db.sql:/docker-entrypoint-initdb.d/club_game_db.sql:ro
+
+volumes:
+  db-data:
